@@ -41,7 +41,10 @@ GLStateGLX::init_display(void* native_display, GLVisualConfig& visual_config)
     xdpy_ = reinterpret_cast<Display*>(native_display);
     requested_visual_config_ = visual_config;
 
-    if (!lib_.open_from_alternatives({"libGL.so", "libGL.so.1"})) {
+    if (!lib_.open_from_alternatives({
+            "libGL" SHLIB_PRE      SHLIB_SUF,
+            "libGL" SHLIB_PRE ".1" SHLIB_SUF,
+    })) {
         Log::error("Failed to load libGL\n");
         return false;
     }

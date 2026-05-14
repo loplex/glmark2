@@ -327,9 +327,11 @@ GLStateEGL::init_display(void* native_display, GLVisualConfig& visual_config)
 #else
     if (!egl_lib_.open_from_alternatives({
 #if GLMARK2_USE_DISPMANX
-            "libbrcmEGL.so",
+            "libbrcmEGL" SHLIB_PRE      SHLIB_SUF,
 #endif
-            "libEGL.so", "libEGL.so.1" })) {
+            "libEGL"     SHLIB_PRE      SHLIB_SUF,
+	    "libEGL"     SHLIB_PRE ".1" SHLIB_SUF,
+    })) {
 #endif
         Log::error("Error loading EGL library\n");
         return false;
@@ -643,13 +645,18 @@ GLStateEGL::gotValidDisplay()
 #else
     std::initializer_list<const char *> libNames = {
 #if GLMARK2_USE_DISPMANX
-        "libbrcmGLESv2.so",
+        "libbrcmGLESv2" SHLIB_PRE      SHLIB_SUF,
 #endif
-        "libGLESv2.so", "libGLESv2.so.2" };
+        "libGLESv2"     SHLIB_PRE      SHLIB_SUF,
+	"libGLESv2"     SHLIB_PRE ".2" SHLIB_SUF,
+    };
 #endif
 #elif GLMARK2_USE_GL
     EGLenum apiType(EGL_OPENGL_API);
-    std::initializer_list<const char *> libNames = { "libGL.so", "libGL.so.1" };
+    std::initializer_list<const char *> libNames = {
+        "libGL" SHLIB_PRE      SHLIB_SUF,
+        "libGL" SHLIB_PRE ".1" SHLIB_SUF,
+    };
     if (!GLAD_EGL_VERSION_1_4) {
         Log::error("EGL version %d.%d does not support the OpenGL API\n",
                    egl_major, egl_minor);

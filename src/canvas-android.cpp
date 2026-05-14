@@ -41,7 +41,10 @@ CanvasAndroid::init()
     };
 
     /* Init the GLAD entrypoints */
-    if (!egl_lib_.open_from_alternatives({"libEGL.so", "libEGL.so.1" })) {
+    if (!egl_lib_.open_from_alternatives({
+            "libEGL" SHLIB_PRE      SHLIB_SUF,
+            "libEGL" SHLIB_PRE ".1" SHLIB_SUF,
+    })) {
         Log::error("Error loading EGL library\n");
         return false;
     }
@@ -69,7 +72,9 @@ CanvasAndroid::init()
     eglChooseConfig(egl_display, attribs, &egl_config, 1, &num_configs);
 
     /* Before calling GLES functions, init GLAD GLES */
-    if (!gles_lib_.open("libGLESv2.so")) {
+    if (!gles_lib_.open(
+            "libGLESv2" SHLIB_PRE SHLIB_SUF
+    )) {
         Log::error("Error loading GLES library\n");
         return false;
     }

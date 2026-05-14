@@ -11,6 +11,15 @@ cpp = meson.get_compiler('cpp')
 full_version = meson.project_version() + get_option('version-suffix')
 add_global_arguments('-DGLMARK_VERSION="@0@"'.format(full_version), language : 'cpp')
 
+if host_machine.system() == 'darwin'
+    shlib_vars = { 'SHLIB_PRE': '',    'SHLIB_SUF': '.dylib' }
+else
+    shlib_vars = { 'SHLIB_PRE': '.so', 'SHLIB_SUF': ''       }
+endif
+foreach var_name, var_value : shlib_vars
+    add_global_arguments('-D@0@="@1@"'.format(var_name, var_value), language : 'cpp')
+endforeach
+
 data_path = get_option('data-path')
 if data_path == ''
     data_path = join_paths([get_option('prefix'), get_option('datadir'), 'glmark2'])
@@ -81,6 +90,18 @@ if need_win32
     add_global_arguments('-D_USE_MATH_DEFINES', language : 'cpp')
     add_global_arguments('-DWIN32', language : 'cpp')
     opengl32_dep = cpp.find_library('opengl32')
+endif
+
+if host_machine.system() == 'darwin'
+    shlib_dirs = [
+      '/opt/homebrew/lib',
+      '/usr/local/lib',
+      '/opt/X11/lib',
+      '/opt/local/lib',
+    ]
+    foreach rpath : shlib_dirs
+        add_project_link_arguments('-Wl,-rpath,' + rpath, language: 'cpp')
+    endforeach
 endif
 
 m_dep = cpp.find_library('m', required : false)

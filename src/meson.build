@@ -210,6 +210,7 @@ if need_x11
 
     native_x11_dep = declare_dependency(
         link_with: native_x11_lib,
+        dependencies: x11_dep,
         compile_args: ['-DGLMARK2_USE_X11'],
         )
 else
@@ -287,7 +288,7 @@ if need_egl
             include_directories('glad/include'),
             include_directories('libmatrix'),
             ],
-        compile_args: ['-DGLMARK2_USE_EGL'],
+        compile_args: ['-DGLMARK2_USE_EGL', '-DEGL_NO_PLATFORM_SPECIFIC_TYPES'],
         )
 else
     wsi_egl_dep = declare_dependency()

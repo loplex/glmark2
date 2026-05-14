@@ -23,7 +23,14 @@
 #include "native-state-wayland.h"
 #include "log.h"
 
-#include <linux/input.h>
+#ifdef __APPLE__
+    #define BTN_LEFT 0x110
+    #define KEY_ESC  1
+    #define KEY_Q    16
+#else
+    #include <linux/input.h>
+#endif
+
 #include <cstring>
 #include <csignal>
 #include <unistd.h>
